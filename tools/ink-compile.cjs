@@ -2,6 +2,8 @@
   Compiles Ink to JSON, using Inklecate compiler for host OS.
   To enforce using JS compiler from InkJS, add this line to attrament.config.json:
     "inkjscompiler": true
+  To disable counting visits to all knots (Ink '-c' flag), add this line:
+    "countallvisits": false
 */
 
 const  { spawnSync } = require('node:child_process');
@@ -49,11 +51,13 @@ const runInklecate = (cmd, ...args) => {
   process.exit(inkCompilerProcess.status)
 }
 
+const countAllVisits = cfg.countallvisits === false ? [] : ['-c'];
+
 const inklecateRun = {
-  js: ['node', 'node_modules/inkjs/bin/inkjs-compiler.js', '-c', '-o', outputFile, inputFile ],
-  win32: ['tools/inklecate/inklecate.exe', '-c', '-o', outputFile, inputFile],
-  linux: ['tools/inklecate/inklecate', '-c', '-o', outputFile, inputFile],
-  darwin: ['tools/inklecate/inklecate', '-c', '-o', outputFile, inputFile]
+  js: ['node', 'node_modules/inkjs/bin/inkjs-compiler.js', ...countAllVisits, '-o', outputFile, inputFile ],
+  win32: ['tools/inklecate/inklecate.exe', ...countAllVisits, '-o', outputFile, inputFile],
+  linux: ['tools/inklecate/inklecate', ...countAllVisits, '-o', outputFile, inputFile],
+  darwin: ['tools/inklecate/inklecate', ...countAllVisits, '-o', outputFile, inputFile]
 }
 
 let env = 'js';
