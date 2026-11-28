@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import clsx from 'clsx';
+import cssSize from 'src/utils/css-size';
 import style from './index.module.css';
 
 export default {
@@ -8,7 +9,7 @@ export default {
   component: ({ options }) => {
     return (<hr
       class={clsx(style.separator, 'atrament-tag-separator', options.class)}
-      style={{ width: options.width || '60%' }}
+      style={{ width: cssSize(options.width) || '60%' }}
     />);
   }
 }

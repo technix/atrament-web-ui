@@ -1,6 +1,7 @@
 import { h } from 'preact';
 import { useRef, useState, useEffect, useCallback } from 'preact/hooks';
 import clsx from 'clsx';
+import cssSize from 'src/utils/css-size';
 import style from './index.module.css';
 
 const ImageLayer = ({ key, scale, item }) => (<img
@@ -11,10 +12,10 @@ const ImageLayer = ({ key, scale, item }) => (<img
   alt={item.attrs?.alt || ''}
   style={{
     position: 'absolute',
-    left: (item.attrs?.x || 0) * scale,
-    top: (item.attrs?.y || 0) * scale,
-    width: item.width ? item.width * scale : 'auto',
-    height: item.height ? item.height * scale : 'auto',
+    left: cssSize((item.attrs?.x || 0) * scale),
+    top: cssSize((item.attrs?.y || 0) * scale),
+    width: item.width ? cssSize(item.width * scale) : 'auto',
+    height: item.height ? cssSize(item.height * scale) : 'auto',
     cursor: item.onclick ? 'pointer' : 'auto'
   }}
 />);
@@ -25,10 +26,10 @@ const AreaLayer = ({ key, scale, item }) => (<div
   onClick={item.onclick}
   style={{
     position: 'absolute',
-    left: (item.attrs.x || 0) * scale,
-    top: (item.attrs.y || 0) * scale,
-    width: (item.attrs.width || (item.attrs.x1 - item.attrs.x)) * scale,
-    height: (item.attrs.height || (item.attrs.y1 - item.attrs.y)) * scale,
+    left: cssSize((item.attrs.x || 0) * scale),
+    top: cssSize((item.attrs.y || 0) * scale),
+    width: cssSize((item.attrs.width || (item.attrs.x1 - item.attrs.x)) * scale),
+    height: cssSize((item.attrs.height || (item.attrs.y1 - item.attrs.y)) * scale),
     cursor: item.onclick ? 'pointer' : 'auto'
   }}
 />);
@@ -74,8 +75,8 @@ const LayeredImage = ({ layers = [], areas=[], options = {} }) => {
     <div
       class={clsx(style.imagebox, 'atrament-layer-container', options.class)}
       style={{
-        'margin-left': options['leftmargin'] || 'none',
-        'margin-right': options['rightmargin'] || 'none'
+        'margin-left': cssSize(options['leftmargin']) || 'none',
+        'margin-right': cssSize(options['rightmargin']) || 'none'
       }}
       ref={containerRef}
     >
@@ -84,17 +85,17 @@ const LayeredImage = ({ layers = [], areas=[], options = {} }) => {
         class={clsx(style.background, 'atrament-layer-backround')}
         alt={background.attrs?.alt || ''}
         style={{
-          width: options.width || 'auto'
+          width: cssSize(options.width) || 'auto'
         }}
       />
       {layout && (
         <div
           class={style.layer_wrapper}
           style={{
-            left: layout.offsetX,
-            top: layout.offsetY,
-            width: layout.renderWidth,
-            height: layout.renderHeight
+            left: cssSize(layout.offsetX),
+            top: cssSize(layout.offsetY),
+            width: cssSize(layout.renderWidth),
+            height: cssSize(layout.renderHeight)
           }}
         >
           {overlays.map((o, k) => <ImageLayer key={k} item={o} scale={layout.scale} />)}
