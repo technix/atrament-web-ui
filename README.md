@@ -65,6 +65,7 @@ Atrament game can be published as a web application, as a single HTML file, or a
 | `# title: A Story Written In Ink` | Game title. Use `:::` as a line break. |
 | `# author: John Doe` | Author. Use `:::` as a line break. |
 | `# cover: some/image.jpg` | Cover image to display at the main menu screen. You can change its dimensions by adding width value after the image path: `# cover: some/image.jpg 30%` |
+| `# cover_alt: Text description` | Alternative text for the cover image, read by screen readers. If not set, the cover is treated as decorative (empty `alt`). |
 | `# title_screen_layout: cover, title, author` | Order of the components on the title screen. You can remove items from this list or rearrange them. |
 | `# theme: light` | Game color theme: `light`, `sepia`, or `dark` |
 | `# font: System` | Game font: `System`, `Sans Serif`, `Serif`, `Monospaced`, `Fira Sans`, `Lora`, `Merriweather`, or `OpenDyslexic` |

@@ -111,6 +111,7 @@ export const KNOWN_GLOBAL_TAGS = [
   'toolbar',
   'about',
   'cover',
+  'cover_alt',
   'background',
   'debug',
   'allow_external_function_fallbacks',

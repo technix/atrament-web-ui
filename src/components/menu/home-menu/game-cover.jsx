@@ -9,11 +9,11 @@ const GameCover = () => {
   const { getAssetPath } = useAtrament();
   const translator = useTranslator();
   const atramentState = useAtramentState(['metadata']);
-  const { title, author, cover, title_screen_layout } = atramentState.metadata;
+  const { title, author, cover, cover_alt, title_screen_layout } = atramentState.metadata;
   const [ coverImage, coverSize ] = cover ? `${cover}`.split(' ') : [];
   const LayoutElements = {
     cover: coverImage
-      ? <ContainerImage src={getAssetPath(coverImage)} options={coverSize ? { width: coverSize } : {}} />
+      ? <ContainerImage src={getAssetPath(coverImage)} options={{ width: coverSize, alt: cover_alt }} />
       : '',
     title: <h1>{title
       ? title.split(':::').map((item) => <Fragment key={item}>{item}<br/></Fragment>)
