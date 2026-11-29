@@ -1,11 +1,14 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import shell from 'shelljs';
-import { zip } from 'zip-a-folder';
-import { readdir } from 'node:fs/promises';
+import yazl from 'yazl';
+import { buildMacOSApp, isMacOSExecutable } from './build-macos-app.mjs';
 
 const TOOLS_DIR = 'tools/neutralino';
 const BUILD_DIR = 'build/.tmp_standalone';
 const OUTPUT_DIR = 'build/standalone';
+
+const DEFAULT_MACOS_ICON = 'pwa-512x512.png';
 
 // stop script in case of failures
 shell.config.fatal = true;
@@ -63,12 +66,54 @@ const neutralinoConfig = {
   }
 };
 
+const binaryName = neutralinoConfig.cli.binaryName;
+const macosConfig = cfg.platform?.macos || {};
+// characters which are not allowed in file names
+const macosAppName = (macosConfig.name || neutralinoConfig.modes.window.title)
+  .replace(/[/\\:*?"<>|]/g, '_');
+
+function listFiles(dir) {
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).replace(/\\/g, '/'));
+}
+
+// Creates ZIP archive with explicit Unix file modes, so executables
+// stay executable even if the archive is created on Windows.
+function makeZip(baseDir, files, zipFile, isExecutable) {
+  return new Promise((resolve, reject) => {
+    const zipfile = new yazl.ZipFile();
+    files.forEach((file) => {
+      zipfile.addFile(path.join(baseDir, file), file, {
+        mode: isExecutable(file) ? 0o100755 : 0o100644
+      });
+    });
+    zipfile.outputStream
+      .pipe(fs.createWriteStream(zipFile))
+      .on('close', resolve)
+      .on('error', reject);
+    zipfile.end();
+  });
+}
+
 async function makeArchives() {
-  const files = await readdir('.');
-  const appName = files[0];
-  await zip('**/*-linux_*, **/*.neu', `${appName}-linux.zip`);
-  await zip('**/*-mac_*, **/*.neu', `${appName}-mac.zip`);
-  await zip('**/*-win_*, **/*.neu', `${appName}-windows.zip`);
+  const files = listFiles(OUTPUT_DIR);
+  const resources = files.filter((f) => f.startsWith(`${binaryName}/`) && f.endsWith('.neu'));
+  const isUnixBinary = (f) => /-(linux|mac)_[^/]+$/.test(f) || isMacOSExecutable(f);
+  const archives = {
+    linux: [...files.filter((f) => /-linux_[^/]+$/.test(f)), ...resources],
+    mac: [...files.filter((f) => /-mac_[^/]+$/.test(f)), ...resources],
+    'mac-app': files.filter((f) => f.startsWith(`${macosAppName}.app/`)),
+    windows: [...files.filter((f) => /-win_[^/]+$/.test(f)), ...resources]
+  };
+  for (const [platform, platformFiles] of Object.entries(archives)) {
+    await makeZip(
+      OUTPUT_DIR,
+      platformFiles,
+      path.join(OUTPUT_DIR, `${binaryName}-${platform}.zip`),
+      isUnixBinary
+    );
+  }
 }
 
 
@@ -114,10 +159,22 @@ if (fs.existsSync(OUTPUT_DIR)) {
 }
 shell.mkdir('-p', OUTPUT_DIR);
 shell.mv(`${BUILD_DIR}/dist/*`, OUTPUT_DIR);
+
+// 5. MacOS application bundle
+console.log('>>> Building MacOS application bundle');
+await buildMacOSApp({
+  distDir: path.join(OUTPUT_DIR, binaryName),
+  binaryName,
+  outputDir: OUTPUT_DIR,
+  name: macosAppName,
+  id: macosConfig.id || neutralinoConfig.applicationId,
+  version: macosConfig.version || neutralinoConfig.version,
+  minimumOS: macosConfig['minimum-os'],
+  icon: path.join(BUILD_DIR, 'resources', macosConfig.icon || DEFAULT_MACOS_ICON)
+});
 shell.rm('-rf', BUILD_DIR);
 
-console.log('>>> Creaing archives');
-shell.cd(OUTPUT_DIR);
-makeArchives();
+console.log('>>> Creating archives');
+await makeArchives();
 
 console.log('>>> Standalone build complete.');

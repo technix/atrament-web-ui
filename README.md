@@ -496,6 +496,26 @@ npm run build-standalone
 ```
 To build standalone executables for Windows, Linux, and MacOS, use `npm run build-standalone` command. The folder with executables for all platforms will be in the `build/standalone` folder. The build also creates ZIP archives for each platform.
 
+For MacOS, the build creates an application bundle (`.app`), which works on both Intel and Apple Silicon Macs. The bundle is packed into a separate `*-mac-app.zip` archive, while `*-mac.zip` contains plain MacOS binaries. Please distribute the MacOS app as a ZIP archive: other ways of copying the `.app` folder may lose file permissions, and the app will not start. The app is not signed, so MacOS asks for confirmation when it is opened for the first time.
+
+MacOS bundle settings can be set in the optional "platform.macos" section of the `atrament.config.json`:
+```
+"platform": {
+  "macos": {
+    "id": "ink.atrament.demo",
+    "name": "Atrament UI demo",
+    "version": "1.0.0"
+  }
+}
+```
+| Parameter | Description                |
+| :-------- | :------------------------- |
+| id | Optional. Application identifier in a reverse-DNS format. Default value is the `short_name` from the config. |
+| name | Optional. Application name. Default value is the `name` from the config. |
+| version | Optional. Version number in major-minor-patch notation. Default value is `1.0.0`. |
+| minimum-os | Optional. Minimal supported MacOS version. Default value is `10.13`. |
+| icon | Optional. Application icon, PNG file. Path to file should be relative to the web app folder. Default value is `pwa-512x512.png` |
+
 ### Android build
 
 **[!] Android build requires [Docker](https://www.docker.com/) to be installed.**

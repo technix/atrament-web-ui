@@ -49,7 +49,7 @@
     "vite-plugin-pwa": "2.0.0",
     "vite-plugin-singlefile": "2.3.4",
     "vite-plugin-zip-pack": "1.2.4",
-    "zip-a-folder": "7.3.0"
+    "yazl": "3.3.1"
   },
   "eslintConfig": {
     "extends": "preact"
