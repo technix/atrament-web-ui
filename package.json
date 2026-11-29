@@ -1,6 +1,6 @@
 {
   "name": "@atrament/web-ui",
-  "version": "2.5.1-dev",
+  "version": "2.5.1",
   "license": "MIT",
   "type": "module",
   "scripts": {
