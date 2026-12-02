@@ -8,13 +8,12 @@
   <allow-intent href="http://*/*" />
   <allow-intent href="https://*/*" />
   <preference name="Orientation" value="{{{orientation}}}" />
-  <preference name="android-minSdkVersion" value="36" />
-  <preference name="android-targetSdkVersion" value="36" />
   <preference name="TextZoom" value="{{{textZoom}}}" />
   <platform name="android">
+    <preference name="android-targetSdkVersion" value="36" />
     <preference name="AndroidWindowSplashScreenAnimatedIcon" value="{{{splashicon}}}" />
     <resource-file src="android_res/build-extras.gradle" target="app/build-extras.gradle" />
     <resource-file src="android_res/proguard-rules.pro" target="app/proguard-rules.pro" />
+    <plugin name="cordova-plugin-textzoom" spec="./local_plugins/cordova-plugin-textzoom" />
   </platform>
-  <plugin name="cordova-plugin-textzoom" spec="./local_plugins/cordova-plugin-textzoom" />
 </widget>
