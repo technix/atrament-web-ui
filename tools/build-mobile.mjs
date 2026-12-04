@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
 import shell from 'shelljs';
-import Docker from 'dockerode';
 import Mustache from 'mustache';
 
 /*
@@ -59,6 +59,7 @@ const CORDOVA_LOCAL_PLUGINS = `${TOOLS_DIR}/local_plugins`;
 const CORDOVA_ANDROID_FILES = `${TOOLS_DIR}/android_res`;
 
 const DOCKER_BUILDER = 'frenzytechnix/atrament-android-builder';
+const CONTAINER_NAME = `atrament-android-build-${process.pid}`;
 
 
 // read Atrament config
@@ -82,8 +83,6 @@ const CORDOVA_CONFIG = {
 
 const PACKAGETYPE = mobileConfig?.debug ? 'debug' : 'release';
 let CLEARBUILD = "";
-
-const docker = new Docker();
 
 function prepareMobileBuild() {
   if (!fs.existsSync(BUILD_DIR)) {
@@ -162,110 +161,79 @@ function cleanup() {
 }
 
 
-function fail(stage, err) {
+function fail(stage, message) {
   console.log('');
   console.error(`[!] ERROR: ${stage}`);
-  const code = err?.code;
-  const isDockerSocket = err?.address && /docker/i.test(String(err.address));
-  if (isDockerSocket && (code === 'ENOENT' || code === 'ECONNREFUSED')) {
-    console.error('    Cannot connect to Docker. Is Docker Desktop installed and running?');
-    console.error('    Start Docker Desktop, wait until it reports "Engine running", then try again.');
-  } else if (code === 'EACCES' || code === 'EPERM') {
-    console.error('    Permission denied while talking to Docker.');
-    console.error('    Make sure your user is allowed to use Docker (e.g. member of the "docker" group).');
-  } else if (err?.statusCode === 404) {
-    console.error(`    Docker image "${DOCKER_BUILDER}" was not found.`);
-  } else if (code === 'ENOTFOUND' || code === 'ETIMEDOUT' || code === 'EAI_AGAIN') {
-    console.error('    Network error. Check your internet connection and try again.');
-  } else {
-    console.error(`    ${err?.message || err}`);
-  }
-  if (process.env.DEBUG) console.error(err);
+  if (message) console.error(`    ${message}`);
   process.exit(1);
 }
 
-function runAndroidBuild() {
-  let activeContainer;
+// Run docker CLI and resolve with its exit code
+function docker(args, { quiet = false } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('docker', args, { stdio: quiet ? 'ignore' : 'inherit' });
+    child.on('error', reject);
+    child.on('close', resolve);
+  });
+}
+
+async function checkDocker() {
+  let code;
+  try {
+    code = await docker(['info'], { quiet: true });
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      fail('Docker is not installed.', 'Install Docker Desktop: https://www.docker.com/products/docker-desktop/');
+    }
+    fail('Cannot run Docker.', err.message);
+  }
+  if (code !== 0) {
+    fail(
+      'Cannot connect to Docker.',
+      'Is Docker Desktop running? Start it, wait until it reports "Engine running", then try again.'
+    );
+  }
+}
+
+async function pullBuilder() {
+  console.log(`>>> Pulling Docker image ${DOCKER_BUILDER}`);
+  const code = await docker(['pull', `${DOCKER_BUILDER}:latest`]);
+  if (code !== 0) {
+    fail(`Could not pull Docker image ${DOCKER_BUILDER}.`, 'Check your internet connection and try again.');
+  }
+}
+
+async function runAndroidBuild() {
   console.log('>>> Starting Cordova builder');
   const projectPath = path.resolve(process.cwd(), BUILD_DIR);
-  const runner = docker.run(
+
+  process.on('SIGINT', () => {
+    process.stdout.write('Stopping Docker container... ');
+    spawnSync('docker', ['stop', CONTAINER_NAME], { stdio: 'ignore' });
+    console.log('Done.');
+    cleanup();
+    process.exit(130);
+  });
+
+  const code = await docker([
+    'run', '--rm', '--init',
+    '--name', CONTAINER_NAME,
+    '-v', `${projectPath}:/app`,
+    '-e', `ORGNAME=${CORDOVA_CONFIG.author.replaceAll(' ', '_')}`,
+    '-e', `PACKAGETYPE=${PACKAGETYPE}`,
+    '-e', `CLEARBUILD=${CLEARBUILD}`,
     DOCKER_BUILDER,
-    ['bash', '-c', '/app/build.sh'],
-    process.stdout,
-    {
-      // User: `${UID}:${GID}`,
-      Env: [
-        // `GRADLE_USER_HOME=/tmp/.gradle`,
-        `ORGNAME=${CORDOVA_CONFIG.author.replaceAll(' ', '_')}`,
-        `PACKAGETYPE=${PACKAGETYPE}`,
-        `CLEARBUILD=${CLEARBUILD}`
-      ],
-      HostConfig: {
-        Binds: [`${projectPath}:/app`],
-        AutoRemove: true
-      }
-    },
-    (err, data) => {
-      if (err) {
-        cleanup();
-        fail('Android build failed.', err);
-      }
-      console.log(data);
-      cleanup();
-      if (data.StatusCode === 0) {
-        const builtPackages = copyAndroidPackages();
-        console.log(`>>> Android build successful.`);
-        builtPackages.forEach(p => console.log(`* ${p}`));
-      }
-    }
-  );
+    'bash', '-c', '/app/build.sh'
+  ]);
 
-  runner.on('container', (container) => {
-    activeContainer = container;
-    console.log(`Docker container started: ${container.id}`);
-  });
-
-  process.on('SIGINT', async () => {
-    if (activeContainer) {
-      process.stdout.write('Stopping Docker container... ');
-      try {
-        await activeContainer.stop();
-        console.log('Done.');
-      } catch (err) {
-        console.error(' Failed.', err?.message);
-      }
-    }
-    process.exit(0);
-  });
-}
-
-function followPullProgress(err, stream) {
-  if (err) fail(`Could not pull Docker image ${DOCKER_BUILDER}.`, err);
-
-  // Helper to process the stream and trigger callbacks
-  docker.modem.followProgress(
-    stream,
-    onFinished,
-    onProgress
-  );
-
-  function onProgress() {
-    process.stdout.write('.');
+  cleanup();
+  if (code !== 0) {
+    fail('Android build failed.', `Builder exited with code ${code}.`);
   }
-
-  function onFinished(pullError) {
-    if (pullError) {
-      fail(`Could not pull Docker image ${DOCKER_BUILDER}.`, pullError);
-    } else {
-      console.log(' Done.');
-      // prepare project folder
-      prepareMobileBuild();
-      // run builder
-      runAndroidBuild();
-    }
-  }
+  const builtPackages = copyAndroidPackages();
+  console.log('>>> Android build successful.');
+  builtPackages.forEach(p => console.log(`* ${p}`));
 }
-
 
 // ============================================================================================
 
@@ -300,6 +268,8 @@ if (TARGET_PLATFORM === 'ios') {
 }
 
 console.log('>>> Starting Android build.');
-process.stdout.write(`>>> Pulling Docker image ${DOCKER_BUILDER} `);
-docker.pull(`${DOCKER_BUILDER}:latest`, followPullProgress);
+await checkDocker();
+await pullBuilder();
+prepareMobileBuild();
+await runAndroidBuild();
 

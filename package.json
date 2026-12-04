@@ -38,7 +38,6 @@
     "@stylistic/eslint-plugin": "5.10.0",
     "@terascope/fetch-github-release": "2.3.3",
     "@vite-pwa/assets-generator": "2.0.0",
-    "dockerode": "5.0.1",
     "eslint": "9.39.5",
     "eslint-config-preact": "2.0.0",
     "google-fonts-helper": "3.7.4",
@@ -56,9 +55,6 @@
   },
   "allowScripts": {
     "dtrace-provider@0.8.8": true,
-    "protobufjs@7.6.6": true,
-    "ssh2@1.17.0": true,
-    "cpu-features@0.0.10": true,
     "bufferutil@4.2.0": true,
     "es5-ext@0.10.64": true,
     "utf-8-validate@5.0.10": true
