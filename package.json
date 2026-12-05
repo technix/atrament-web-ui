@@ -13,7 +13,7 @@
     "build-android": "vite build --mode standalone && node tools/build-mobile.mjs",
     "build-ios": "vite build --mode standalone && node tools/build-mobile.mjs ios",
     "preview": "vite preview",
-    "lint": "eslint --ext .jsx --ext js src",
+    "lint": "eslint src tools vite",
     "compile-ink-script": "node tools/ink-compile.cjs",
     "install-inklecate": "node tools/install-inklecate.cjs",
     "download-google-font": "node tools/download-google-font.mjs",

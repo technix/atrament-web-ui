@@ -1,8 +1,14 @@
 import preact from 'eslint-config-preact';
 import stylistic from '@stylistic/eslint-plugin';
 export default [
+  {
+    ignores: [
+      "tools/neutralino/**"
+    ]
+  },
   ...preact,
   {
+    files: ['**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs'],
     plugins: {
       '@stylistic': stylistic
     },

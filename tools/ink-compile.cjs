@@ -31,7 +31,7 @@ function checkInstallInklecate(compiler) {
   if (!fs.existsSync(compiler)) {
     // let's try to install inklecate
     console.log("Inklecate compiler is not found, installing from GitHub...");
-    spawnSync('node', ['tools/install-inklecate.cjs'], {stdio: 'inherit'});
+    spawnSync('node', ['tools/install-inklecate.cjs'], { stdio: 'inherit' });
   }
   if (!fs.existsSync(compiler)) {
     console.error("Failed to install Inklecate");
@@ -41,7 +41,7 @@ function checkInstallInklecate(compiler) {
 
 const runInklecate = (cmd, ...args) => {
   console.log('>>>', cmd, args.join(' '));
-  const inkCompilerProcess = spawnSync(cmd, args, {stdio: 'inherit'});
+  const inkCompilerProcess = spawnSync(cmd, args, { stdio: 'inherit' });
   if (format === 'js') {
     // convert json output to JS
     const content = fs.readFileSync(outputFile, { encoding: 'utf8', flag: 'r' });
