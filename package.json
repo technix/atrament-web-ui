@@ -36,7 +36,6 @@
     "@neutralinojs/neu": "11.8.0",
     "@preact/preset-vite": "2.10.6",
     "@stylistic/eslint-plugin": "5.10.0",
-    "@terascope/fetch-github-release": "2.3.3",
     "@vite-pwa/assets-generator": "2.0.0",
     "eslint": "9.39.5",
     "eslint-config-preact": "2.0.0",
@@ -48,6 +47,7 @@
     "vite-plugin-pwa": "2.0.0",
     "vite-plugin-singlefile": "2.3.4",
     "vite-plugin-zip-pack": "1.2.4",
+    "yauzl": "3.4.0",
     "yazl": "3.3.1"
   },
   "eslintConfig": {
