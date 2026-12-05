@@ -50,11 +50,7 @@
     "yauzl": "3.4.0",
     "yazl": "3.3.1"
   },
-  "eslintConfig": {
-    "extends": "preact"
-  },
   "allowScripts": {
-    "dtrace-provider@0.8.8": true,
     "bufferutil@4.2.0": true,
     "es5-ext@0.10.64": true,
     "utf-8-validate@5.0.10": true
