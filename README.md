@@ -10,7 +10,7 @@ It uses [inkjs](https://github.com/y-lohse/inkjs) to interpret Ink scripts, [@at
 
 ## Getting started
 
-Before proceeding, install [Node.js](https://nodejs.org/) for your platform, version 22.12+ or higher.
+Before proceeding, install [Node.js](https://nodejs.org/) for your platform, version 24 or higher.
 
 ### Create a new Atrament project
 
