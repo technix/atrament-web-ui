@@ -45,7 +45,7 @@ const MenuListItem = ({
     hideConfirmDialog();
   }
 
-  let Content = <></>;
+  let Content;
 
   if (isConfirmDialog) {
     Content = <DialogYesNo prompt={confirmPrompt} onAccept={handleConfirm} onReject={hideConfirmDialog} attributes={attributes} />;
