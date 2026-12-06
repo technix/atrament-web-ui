@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { createHtmlPlugin } from 'vite-plugin-html';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import zipPack from "vite-plugin-zip-pack";
 import CleanBuild from 'vite-plugin-clean-build';
 
+import { htmlTransform } from './vite/html-transform-plugin.js';
 import { compileInk, watchInkFiles } from './vite/ink-compiler-plugin.js';
 import { removeInkFilesFromBuild } from './vite/remove-ink-files-plugin.js';
 import { conditionalFonts } from './vite/conditional-fonts-plugin.js';
@@ -31,22 +31,14 @@ export default defineConfig(({ mode }) => {
     atramentConfig.game.path = '.';
   }
 
-  const neutralinoTemplate = mode === 'standalone'
-    ? '<script src="./neutralino.js"></script><script>Neutralino.init();</script>'
-    : '';
-
   const plugins = [
     preact(),
-    createHtmlPlugin({
-      inject: {
-        data: {
-          title: atramentConfig.name,
-          description: atramentConfig.description,
-          neutralino: neutralinoTemplate,
-          atrament_language: atramentConfig.language,
-          atrament_config_json: JSON.stringify(atramentConfig)
-        },
-      },
+    htmlTransform({
+      title: atramentConfig.name,
+      description: atramentConfig.description,
+      is_neutralino: mode === 'standalone',
+      atrament_language: atramentConfig.language,
+      atrament_config_json: JSON.stringify(atramentConfig)
     }),
     watchInkFiles(inkCompileFormat),
     compileInk(inkCompileFormat),
