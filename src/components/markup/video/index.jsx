@@ -5,6 +5,16 @@ import { useAtrament, useAtramentState } from 'src/atrament/hooks';
 
 // [video]path/to/video.mp4[/video]
 
+const forbiddenAttributes = ['dangerouslySetInnerHTML', 'ref', 'key', 'children'];
+
+const filterAttributes = (options) => Object.fromEntries(
+  Object.entries(options).filter(([name, value]) =>
+    !/^on/i.test(name)
+    && !forbiddenAttributes.includes(name)
+    && (value === null || typeof value !== 'object')
+  )
+);
+
 const Video = ({ options, children }) => {
   const { getAssetPath } = useAtrament();
   const atramentState = useAtramentState(['settings']);
@@ -21,6 +31,7 @@ const Video = ({ options, children }) => {
 
   return (
     <video
+      {...filterAttributes(options)}
       class={clsx('atrament-tag-video', options.class)}
       ref={videoPlayerRef}
       style={{ 'pointer-events': 'none' }}
@@ -28,7 +39,6 @@ const Video = ({ options, children }) => {
       autoplay
       disablePictureInPicture
       loop
-      {...options}
     >
       <source src={getAssetPath(children)} />
     </video>
