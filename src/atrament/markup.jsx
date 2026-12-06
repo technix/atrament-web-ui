@@ -1,6 +1,7 @@
 import { h, Fragment } from 'preact';
 import markupTags from 'src/components/markup';
 import getTagAttributes from 'src/utils/get-tag-attributes';
+import { STRICT_MODE } from 'src/constants';
 
 const containsHTML = (str) => /<\/?[a-z][\s\S]*>/i.test(str);
 const HTMLFragment = ({ index, item }) => (<span key={index} dangerouslySetInnerHTML={{ __html: item }} />);
@@ -123,7 +124,8 @@ function parseBBCode(input) {
 
 function render(node) {
   if (node.type === "text") {
-    if (containsHTML(node.value)) {
+    // STRICT_MODE renders HTML tags as text
+    if (!STRICT_MODE && containsHTML(node.value)) {
       return HTMLFragment({ index: Math.random(), item: node.value });
     }
     return node.value;

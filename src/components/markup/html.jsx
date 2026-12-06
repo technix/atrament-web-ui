@@ -1,6 +1,8 @@
+import { STRICT_MODE } from 'src/constants';
+
 const htmlTagComponent = (tag = 'div') => {
   const Tag = tag;
-  return ({ options, children }) => <Tag class={options.class} style={options.style}>{children}</Tag>;
+  return ({ options, children }) => <Tag class={options.class} style={STRICT_MODE ? undefined : options.style}>{children}</Tag>;
 };
 const htmlTags = {};
 [

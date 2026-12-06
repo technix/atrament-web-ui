@@ -69,6 +69,9 @@ export const ATRAMENT_SETTINGS = {
 
 //// Internal constants ////
 
+// Strict mode: disallow raw HTML markup and arbitrary CSS styles
+export const STRICT_MODE = false;
+
 // error
 export const ERROR_STORE_KEY = 'ERROR';
 
