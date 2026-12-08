@@ -21,9 +21,14 @@ const Scene = ({ scene, isCurrent, isSingle, readyHandler }) => {
     readyHandler(true);
     setTimeout(
       () => {
+        const sceneElement = elementRef.current;
+        if (!sceneElement) {
+          return;
+        }
         // elementRef.current.scrollIntoView({ behavior, block: 'start' });
         // native 'scrollIntoView' glitches sometimes, so we use polyfill instead
-        scrollIntoView(elementRef.current, { behavior, block: 'start' }, { duration: SCROLL_INTO_VIEW_DURATION });
+        scrollIntoView(sceneElement, { behavior, block: 'start' }, { duration: SCROLL_INTO_VIEW_DURATION });
+        sceneElement.focus({ preventScroll: true });
       },
       SCROLL_INTO_VIEW_DELAY
     );
@@ -57,7 +62,7 @@ const Scene = ({ scene, isCurrent, isSingle, readyHandler }) => {
   );
 
   return (
-    <div class={sceneClasses} ref={elementRef}>
+    <div class={sceneClasses} ref={elementRef} tabIndex={isCurrent ? -1 : undefined}>
       { isLoaded ?
         scene.content.map((item, i) => (
           <Fragment key={`paragraph-${scene.uuid}-${i}`}>
