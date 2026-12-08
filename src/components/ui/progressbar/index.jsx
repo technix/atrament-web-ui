@@ -30,7 +30,15 @@ const ProgressBar = ({ options, children }) => {
 
   return (
     <div class={classListFrame}>
-      <div class={classListGauge} style={{ width: `${width}%` }} />
+      <div
+        class={classListGauge}
+        style={{ width: `${width}%` }}
+        role='progressbar'
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-label={options.label}
+      />
       <div class={clsx(style.progress_content, 'atrament-tag-progressbar-content')}>
         {children}{options.display === 'thin' ? '' : <>&nbsp;</>}
       </div>
