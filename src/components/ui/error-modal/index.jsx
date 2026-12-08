@@ -17,7 +17,7 @@ const ErrorModal = ({ close = noop, message }) => {
         <div class={style.error_modal_content}>
           {close !== noop ? <CloseButton onClick={close} /> : ''}
           <Block>
-            <p class={style.error_message}>{message}</p>
+            <p class={style.error_message} role='alert'>{message}</p>
           </Block>
         </div>
       </Modal>
