@@ -53,6 +53,8 @@ const InlineLink = ({ children, options }) => {
       href="#"
       class={linkClass}
       onClick={onClickFunction}
+      aria-disabled={isActive ? undefined : 'true'}
+      tabIndex={isActive ? undefined : -1}
     >
       {children}
     </a>

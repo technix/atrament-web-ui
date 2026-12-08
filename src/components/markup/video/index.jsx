@@ -39,6 +39,8 @@ const Video = ({ options, children }) => {
       autoplay
       disablePictureInPicture
       loop
+      aria-label={options.alt || undefined}
+      aria-hidden={options.alt ? undefined : 'true'}
     >
       <source src={getAssetPath(children)} />
     </video>
