@@ -1,7 +1,14 @@
 import { TOOLBAR_DEFAULT, TOOLBAR_STORE_KEY } from "src/constants";
 import initOverlay from "./init-overlay";
 
-function registerToolbarHandler(atrament, toolbarFunction) {
+let toolbarHandlers = [];
+
+function unregisterToolbarHandlers(atrament) {
+  toolbarHandlers.forEach(([ event, handler ]) => atrament.off(event, handler));
+  toolbarHandlers = [];
+}
+
+function registerToolbarHandlers(atrament, toolbarFunction) {
   const refreshToolbar = () => {
     try {
       let result = atrament.ink.evaluateFunction(toolbarFunction, [], true);
@@ -11,21 +18,27 @@ function registerToolbarHandler(atrament, toolbarFunction) {
     }
   }
   const delayedRefreshToolbar = () => Promise.resolve().then(refreshToolbar);
-  // refresh toolbar on game start, continueStory, and function evaluation (buttons etc)
-  atrament.on('game/start', delayedRefreshToolbar);
-  atrament.on('game/continueStory', delayedRefreshToolbar);
-  atrament.on('ink/evaluateFunction', (params) => {
+  const onEvaluateFunction = (params) => {
     if (params.function !== toolbarFunction) {
       delayedRefreshToolbar();
     }
-  });
+  };
+  // refresh toolbar on game start, continueStory, and function evaluation (buttons etc)
+  toolbarHandlers = [
+    [ 'game/start', delayedRefreshToolbar ],
+    [ 'game/continueStory', delayedRefreshToolbar ],
+    [ 'ink/evaluateFunction', onEvaluateFunction ]
+  ];
+  toolbarHandlers.forEach(([ event, handler ]) => atrament.on(event, handler));
 }
 
 export default function onGameInit(atrament) {
+  // unregister existing handlers
+  unregisterToolbarHandlers(atrament);
   // configure toolbar
   const metadata = atrament.state.get().metadata;
   if (metadata.toolbar) {
-    registerToolbarHandler(atrament, metadata.toolbar);
+    registerToolbarHandlers(atrament, metadata.toolbar);
   } else if (metadata.title) {
     atrament.state.setKey(TOOLBAR_STORE_KEY, metadata.title);
   } else {
