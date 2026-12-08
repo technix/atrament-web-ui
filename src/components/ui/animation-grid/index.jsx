@@ -5,7 +5,7 @@ import style from './style.module.css';
 // https://tobiasahlin.com/spinkit/
 // grid effect
 const Grid = () => (
-  <div class={style.sk_cube_grid}>
+  <div class={style.sk_cube_grid} aria-hidden='true'>
     <div class={style.sk_cube1} />
     <div class={style.sk_cube2} />
     <div class={style.sk_cube3} />

@@ -10,6 +10,6 @@ const CircleLoader = ({ delay = LOADER_DELAY }) => {
     const timer = setTimeout(() => setIsVisible(true), delay);
     return () => clearTimeout(timer);
   }, [ delay ]);
-  return <div class={style.loader} style={{ opacity: isVisible ? 1 : 0 }} />;
+  return <div class={style.loader} style={{ opacity: isVisible ? 1 : 0 }} aria-hidden='true' />;
 };
 export default CircleLoader;
