@@ -48,6 +48,9 @@ export function compileInk(format) {
   }
 }
 
+// debounce timer for Ink re-compilation, ms
+const DEBOUNCE = 200;
+
 export function watchInkFiles(format) {
   return {
     name: 'watch-ink-files-hmr',
@@ -56,15 +59,18 @@ export function watchInkFiles(format) {
       if (!file.endsWith('.ink')) {
         return;
       }
-      const [ res, output ] = runCompiler(format);
-      if (res.status === 0) {
-        server.hot.send({
-          type: 'full-reload',
-          path: '*'
-        });
-      } else {
-        renderError(server, output)
-      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const [ res, output ] = runCompiler(format);
+        if (res.status === 0) {
+          server.hot.send({
+            type: 'full-reload',
+            path: '*'
+          });
+        } else {
+          renderError(server, output)
+        }
+      }, DEBOUNCE);
     }
   }
 }
