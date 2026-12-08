@@ -11,7 +11,8 @@ import registerExternalFunctions from 'src/atrament/externals';
 import onGameInit from 'src/atrament/on-game-init';
 import onGameStart from 'src/atrament/on-game-start';
 
-export default async function atramentInit(atrament, Story) {
+// initialize Atrament engine and global listeners
+export async function atramentInitEngine(atrament, Story, applicationID = APP_ID) {
   // show all events in console
   atrament.on('*', (event, message) => console.log(
     `%c Atrament > ${event} `, 'color: #111111; background-color: #7FDBFF;',
@@ -21,23 +22,37 @@ export default async function atramentInit(atrament, Story) {
   registerSettingsHandlers(atrament);
   // initialize Atrament
   await atrament.init(Story, {
-    applicationID: APP_ID,
+    applicationID,
     settings: ATRAMENT_SETTINGS
   });
   atrament.on('game/initInkStory', () => onGameInit(atrament));
   atrament.on('game/start', () => onGameStart(atrament));
+  // register scene processors
+  registerSceneProcessors(atrament);
+  // mute when tab is inactive
+  muteWhenInactive(atrament);
+  // track story path for debugging
+  atrament.on('game/continueStory', () => {
+    if (!atrament.state.get().metadata.debug) {
+      return;
+    }
+    // save current story path into game.$story_path for debugging purposes
+    const path = atrament.ink.story().state.previousPathString;
+    atrament.state.setSubkey('game', STORYPATH_STORE_KEY, path);
+  });
+}
+
+
+// initialize game script and game-specific configuration
+export async function atramentInitGame(atrament, gamePath, gameFile, { gameID, registerExternals = registerExternalFunctions } = {}) {
   // initialize game
-  await atrament.game.init(GAME_PATH, GAME_FILE);
+  await atrament.game.init(gamePath, gameFile, gameID);
   await atrament.game.initInkStory();
   // load defaults
   loadDefaultTheme(atrament);
   loadDefaultFont(atrament);
-  // register scene processors
-  registerSceneProcessors(atrament);
   // register external functions
-  registerExternalFunctions(atrament);
-  // mute when tab is inactive
-  muteWhenInactive(atrament);
+  registerExternals(atrament);
   // set window title
   const metadata = atrament.state.get().metadata;
   if (metadata.title) {
@@ -49,13 +64,10 @@ export default async function atramentInit(atrament, Story) {
   }
   // register error handler
   atrament.ink.onError((error) => atrament.state.setKey(ERROR_STORE_KEY, error));
-  // track story path for debugging
-  if (metadata.debug) {
-    atrament.on('game/continueStory', () => {
-      // save current story path into game.$story_path for debugging purposes
-      const path = atrament.ink.story().state.previousPathString;
-      atrament.state.setSubkey('game', STORYPATH_STORE_KEY, path);
-    });
-  }
-  // done
+}
+
+
+export default async function atramentInit(atrament, Story) {
+  await atramentInitEngine(atrament, Story);
+  await atramentInitGame(atrament, GAME_PATH, GAME_FILE);
 }
