@@ -52,6 +52,8 @@ export function compileInk(format) {
 const DEBOUNCE = 200;
 
 export function watchInkFiles(format) {
+  let timer;
+
   return {
     name: 'watch-ink-files-hmr',
     enforce: 'post',
