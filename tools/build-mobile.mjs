@@ -4,6 +4,25 @@ import { spawn, spawnSync } from 'node:child_process';
 import shell from 'shelljs';
 import Mustache from 'mustache';
 
+import {
+  TARGET_PLATFORM,
+  APP_DIR,
+  APP_WWW_DIR,
+  BUILD_DIR,
+  BUILD_WWW_DIR,
+  OUTPUT_DIR,
+  CORDOVA_PACKAGE_JSON,
+  CORDOVA_CONFIG_XML,
+  CORDOVA_BUILD_SH,
+  CORDOVA_BUILD_JSON,
+  CORDOVA_LOCAL_PLUGINS,
+  CORDOVA_ANDROID_FILES,
+  DOCKER_BUILDER,
+  CONTAINER_NAME,
+  CORDOVA_CONFIG,
+  PACKAGETYPE
+} from './mobile-config.mjs';
+
 /*
 Example Android configuration in atrament.config.json:
 
@@ -37,51 +56,6 @@ Example Android configuration in atrament.config.json:
 // stop script in case of failures
 shell.config.fatal = true;
 
-const TARGET_PLATFORM = process.argv[2] || 'android';
-
-const DEFAULT_ICON = 'pwa-512x512.png';
-const DEFAULT_ORIENTATION = 'portrait';
-const DEFAULT_TEXT_ZOOM = 100;
-
-const APP_DIR = 'build/.tmp_standalone';
-const APP_WWW_DIR = `${APP_DIR}/resources`;
-const BUILD_DIR = TARGET_PLATFORM === 'android' ? 'build/.cache_android_build' : 'build/ios';
-const BUILD_WWW_DIR = `${BUILD_DIR}/www`;
-const OUTPUT_DIR = 'build/android';
-
-const TOOLS_DIR = 'tools/cordova';
-
-const CORDOVA_PACKAGE_JSON = `${TOOLS_DIR}/package.json.template`;
-const CORDOVA_CONFIG_XML = `${TOOLS_DIR}/config.xml.template`;
-const CORDOVA_BUILD_SH = `${TOOLS_DIR}/build.sh`;
-const CORDOVA_BUILD_JSON = `${TOOLS_DIR}/build.json`;
-const CORDOVA_LOCAL_PLUGINS = `${TOOLS_DIR}/local_plugins`;
-const CORDOVA_ANDROID_FILES = `${TOOLS_DIR}/android_res`;
-
-const DOCKER_BUILDER = 'frenzytechnix/atrament-android-builder';
-const CONTAINER_NAME = `atrament-android-build-${process.pid}`;
-
-
-// read Atrament config
-const cfg = JSON.parse(fs.readFileSync('atrament.config.json', 'utf8'));
-
-const mobileConfig = cfg.platform?.[TARGET_PLATFORM];
-
-const CORDOVA_CONFIG = {
-  id: mobileConfig?.id,
-  name: mobileConfig?.name,
-  version: mobileConfig?.version,
-  description: mobileConfig?.description,
-  author: mobileConfig?.author,
-  email: mobileConfig?.email,
-  website: mobileConfig?.website,
-  icon: `www/${mobileConfig?.icon || DEFAULT_ICON}`,
-  splashicon: `www/${mobileConfig?.['splash-icon'] || mobileConfig?.icon || DEFAULT_ICON}`,
-  orientation: mobileConfig?.orientation || DEFAULT_ORIENTATION,
-  textZoom: String(mobileConfig?.['text-zoom'] ?? DEFAULT_TEXT_ZOOM)
-};
-
-const PACKAGETYPE = mobileConfig?.debug ? 'debug' : 'release';
 let CLEARBUILD = "";
 
 function prepareMobileBuild() {
@@ -238,18 +212,8 @@ async function runAndroidBuild() {
 // ============================================================================================
 
 
-// check for missing configuration keys
-const missing_keys = Object.keys(CORDOVA_CONFIG).filter((k) => !CORDOVA_CONFIG[k]);
-if (missing_keys.length > 0) {
-  console.log("[!] ERROR: missing configuration options in atrament.config.json");
-  missing_keys.forEach(k => console.log(`- platform.${TARGET_PLATFORM}.${k}`));
-  process.exit(1);
-}
+// check for missing configuration keys is performed by check-config-mobile.mjs
 
-if (CORDOVA_CONFIG.textZoom !== 'auto' && !/^[1-9]\d*$/.test(CORDOVA_CONFIG.textZoom)) {
-  console.log(`[!] ERROR: platform.${TARGET_PLATFORM}.text-zoom in atrament.config.json should be "auto" or a positive whole number (percent), got "${CORDOVA_CONFIG.textZoom}"`);
-  process.exit(1);
-}
 
 if (TARGET_PLATFORM === 'ios') {
   console.log('>>> Preparing build.');
