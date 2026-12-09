@@ -3,8 +3,10 @@ import { useRef, useState, useEffect, useCallback } from 'preact/hooks';
 import clsx from 'clsx';
 import cssSize from 'src/utils/css-size';
 import style from './index.module.css';
+import Img from 'src/components/ui/img';
 
-const ImageLayer = ({ key, scale, item }) => (<img
+const ImageLayer = ({ key, scale, item }) => (<Img
+  placeholder={false}
   class='atrament-layer'
   key={key}
   src={item.src}
@@ -80,7 +82,7 @@ const LayeredImage = ({ layers = [], areas=[], options = {} }) => {
       }}
       ref={containerRef}
     >
-      <img
+      <Img
         src={background.src}
         class={clsx(style.background, 'atrament-layer-backround')}
         alt={background.attrs?.alt || ''}

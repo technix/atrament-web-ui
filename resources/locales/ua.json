@@ -27,6 +27,7 @@
     "main.about": "Про гру",
     "main.exit": "Вихід",
     "main.confirm-exit": "Вийти на робочий стіл?",
+    "main.image-load-error": "Зображення недоступне",
     "icon.menu": "Меню",
     "icon.back": "Назад",
     "icon.debugger": "Налагодження",

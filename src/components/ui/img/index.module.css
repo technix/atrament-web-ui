@@ -1,0 +1,22 @@
+.placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.25em 0.5em;
+  border: 1px dashed var(--accent-fg-color);
+  color: var(--accent-fg-color);
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-radius: var(--border-radius-inline);
+}
+
+.placeholder .warning {
+  color: var(--accent-bg-color);
+  background-color: var(--accent-fg-color);
+  border-radius: 25%;
+  padding: 0.2rem;
+  margin-right: 0.5em;
+  line-height: 100%;
+}

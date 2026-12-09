@@ -2,6 +2,7 @@ import { h } from 'preact';
 import clsx from 'clsx';
 import cssSize from 'src/utils/css-size';
 import style from './index.module.css';
+import Img from 'src/components/ui/img';
 
 const ContainerImage = ({ src, options = {} }) => (
   <div
@@ -11,7 +12,7 @@ const ContainerImage = ({ src, options = {} }) => (
       'margin-right': cssSize(options['rightmargin']) || 'none'
     }}
   >
-    <img
+    <Img
       src={src}
       style={{
         width: cssSize(options.width) || 'auto'

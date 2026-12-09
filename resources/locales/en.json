@@ -27,6 +27,7 @@
     "main.about": "About",
     "main.exit": "Exit",
     "main.confirm-exit": "Exit to desktop?",
+    "main.image-load-error": "Image unavailable",
     "icon.menu": "Menu",
     "icon.back": "Back",
     "icon.debugger": "Debugger",
